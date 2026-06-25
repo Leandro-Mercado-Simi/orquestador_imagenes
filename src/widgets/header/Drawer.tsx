@@ -9,7 +9,9 @@ interface DrawerProps {
 }
 
 const navLinks = [
-    { route: ROUTES.DASHBOARD, label: 'Órdenes', icon: '⬡' },
+    { route: ROUTES.DASHBOARD, label: 'Cola de Trabajo', icon: '⬡' },
+    { route: ROUTES.HISTORY, label: 'Historial', icon: '⏱' },
+    { route: ROUTES.ALERTS, label: 'Alertas y Auditoría', icon: '⚠' },
     { route: ROUTES.PROFILE, label: 'Perfil', icon: '◎' },
 ]
 
