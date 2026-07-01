@@ -9,42 +9,74 @@ const formatDate = (iso: string) =>
         hour: '2-digit', minute: '2-digit', second: '2-digit'
     })
 
-const columns = [
+import { type Column } from '../shared/ui/DataTable';
+
+const columns: Column<NotificationRead>[] = [
     {
         header: 'ID Orden',
         field: 'medical_order_id' as keyof NotificationRead,
+        sortable: true,
         render: (item: NotificationRead) => <span className="font-mono text-xs">{item.medical_order_id}</span>,
     },
     {
-        header: 'Paciente (Seudónimo SHA-256)',
+        header: 'Paciente',
         field: 'pseudonym_hash' as keyof NotificationRead,
+        sortKey: (item: NotificationRead) => `${item.patient_lastname} ${item.patient_name}`,
         render: (item: NotificationRead) => (
-            <span className="font-mono text-xs text-neutral-500 truncate block max-w-[200px]" title={item.pseudonym_hash}>
-                {item.pseudonym_hash}
-            </span>
+            <div>
+                <p className="font-medium text-neutral-900">
+                    {item.patient_lastname}, {item.patient_name}
+                </p>
+                <span className="font-mono text-xs text-neutral-500 truncate block max-w-[200px]" title={item.pseudonym_hash}>
+                    Hash: {item.pseudonym_hash.substring(0, 15)}...
+                </span>
+            </div>
         ),
     },
     {
         header: 'Estado',
         field: 'status' as keyof NotificationRead,
-        render: (item: NotificationRead) => (
-            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                item.status === 'SUCCESS' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-            }`}>
-                {item.status}
-            </span>
-        ),
+        sortable: true,
+        render: (item: NotificationRead) => {
+            let label = item.status;
+            let styles = 'bg-neutral-100 text-neutral-700';
+
+            if (item.status === 'SUCCESS') {
+                label = 'Enviado';
+                styles = 'bg-green-100 text-green-700';
+            } else if (item.status === 'FAILED') {
+                label = 'Fallido';
+                styles = 'bg-red-100 text-red-700';
+            } else if (item.status === 'PENDING') {
+                label = 'Pendiente';
+                styles = 'bg-yellow-100 text-yellow-700';
+            }
+
+            return (
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${styles}`}>
+                    {label}
+                </span>
+            );
+        },
     },
     {
-        header: 'Error',
+        header: 'Detalle',
         field: 'error_message' as keyof NotificationRead,
-        render: (item: NotificationRead) => (
-            <span className="text-xs text-red-600">{item.error_message || '-'}</span>
-        ),
+        sortable: true,
+        render: (item: NotificationRead) => {
+            let errorText = item.error_message;
+            if (item.status === 'FAILED') {
+                errorText = 'Error de conexión o envío';
+            }
+            return (
+                <span className="text-xs text-red-600">{errorText || '-'}</span>
+            );
+        },
     },
     {
         header: 'Fecha Emisión',
         field: 'sent_at' as keyof NotificationRead,
+        sortKey: (item: NotificationRead) => new Date(item.sent_at).getTime(),
         render: (item: NotificationRead) => (
             <span className="text-xs text-neutral-500 whitespace-nowrap">
                 {formatDate(item.sent_at)}

@@ -50,4 +50,6 @@ export interface NotificationRead {
   payload_sent: string;
   sent_at: string;
   error_message?: string | null;
+  patient_name?: string | null;
+  patient_lastname?: string | null;
 }

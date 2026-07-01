@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import DataTable from '../shared/ui/DataTable'
+import DataTable, { type Column } from '../shared/ui/DataTable'
 import { type MedicalOrderRead } from '../entities/orders/order.types'
 import { fetchOrders } from '../entities/orders/api/orders.api'
 import { ModalityBadge, StatusBadge, PriorityBadge } from '../shared/ui/Badges'
@@ -15,52 +15,61 @@ const calculateAge = (dob: string) => {
     return Math.abs(new Date(diff).getUTCFullYear() - 1970);
 }
 
-const columns = [
+const columns: Column<MedicalOrderRead>[] = [
+    {
+        header: 'ID',
+        field: 'id' as keyof MedicalOrderRead,
+        sortable: true,
+        render: (item: MedicalOrderRead) => <span className="font-mono text-xs">{item.id}</span>,
+    },
     {
         header: 'Prioridad',
         field: 'order' as keyof MedicalOrderRead,
+        sortKey: (item: MedicalOrderRead) => item.order.triage_priority,
         render: (item: MedicalOrderRead) => <PriorityBadge priority={item.order.triage_priority} />,
-    },
-    {
-        header: 'ID',
-        field: 'external_id' as keyof MedicalOrderRead,
-        render: (item: MedicalOrderRead) => <span className="font-mono text-xs text-neutral-500">{item.external_id}</span>,
     },
     {
         header: 'Paciente',
         field: 'patient' as keyof MedicalOrderRead,
+        sortKey: (item: MedicalOrderRead) => `${item.patient.lastname} ${item.patient.name}`,
         render: (item: MedicalOrderRead) => (
             <div>
-                <p className="font-medium text-neutral-900">{item.patient.lastname}, {item.patient.name}</p>
+                <p className="font-medium text-neutral-900">
+                    {item.patient.lastname}, {item.patient.name}
+                </p>
                 <p className="text-xs text-neutral-500">DNI {item.patient.dni} · {calculateAge(item.patient.dob)} años</p>
             </div>
         ),
     },
     {
-        header: 'Modalidad',
-        field: 'order' as keyof MedicalOrderRead,
-        render: (item: MedicalOrderRead) => <ModalityBadge modality={item.order.modality} />,
-    },
-    {
         header: 'Estudio',
         field: 'order' as keyof MedicalOrderRead,
+        sortKey: (item: MedicalOrderRead) => item.order.description,
         render: (item: MedicalOrderRead) => (
             <div className="max-w-48">
-                <p className="text-neutral-900 truncate">{item.order.description}</p>
-                <p className="text-xs text-neutral-500 truncate">{item.order.diagnosis}</p>
+                <p className="text-neutral-900 truncate" title={item.order.description}>
+                    {item.order.description}
+                </p>
+                <div className="flex items-center gap-2 mt-0.5">
+                    <ModalityBadge modality={item.order.modality} />
+                </div>
             </div>
         ),
     },
     {
         header: 'Estado',
         field: 'order' as keyof MedicalOrderRead,
+        sortKey: (item: MedicalOrderRead) => item.order.state,
         render: (item: MedicalOrderRead) => <StatusBadge order={item.order} />,
     },
     {
-        header: 'Fecha',
+        header: 'Fecha orden',
         field: 'order' as keyof MedicalOrderRead,
+        sortKey: (item: MedicalOrderRead) => new Date(item.order.date).getTime(),
         render: (item: MedicalOrderRead) => (
-            <span className="text-xs text-neutral-500">{formatDate(item.order.date)}</span>
+            <span className="text-xs text-neutral-500 whitespace-nowrap">
+                {formatDate(item.order.date)}
+            </span>
         ),
     },
 ]
@@ -68,7 +77,6 @@ const columns = [
 const HistoryPage = () => {
     const [isLoading, setIsLoading] = useState(true)
     const [items, setItems] = useState<MedicalOrderRead[]>([])
-    const [total, setTotal] = useState(0)
 
     const loadOrders = async () => {
         setIsLoading(true);
@@ -76,7 +84,6 @@ const HistoryPage = () => {
             const data = await fetchOrders();
             // TODO: Pasar filtros a la API para traer solo resueltas
             setItems(data.items.filter(o => o.order.state === "Finalizada" || o.order.state === "Cancelada"));
-            setTotal(data.total);
         } catch (error) {
             console.error("Failed to load orders", error);
         } finally {

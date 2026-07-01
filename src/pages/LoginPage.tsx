@@ -78,9 +78,9 @@ const LoginPage = () => {
                 <div className="flex flex-col items-center gap-3 mb-8">
                     <img src={logo} alt="Logo" className="h-12 object-contain" />
                     <div className="text-center">
-                        <h1 className="text-xl font-semibold text-text-primary">Orquestador</h1>
-                        <p className="text-sm text-text-secondary mt-0.5">
-                            Ingresá con tus credenciales institucionales
+                        <h1 className="text-2xl font-semibold text-primary-900">Radiogroup</h1>
+                        <p className="text-sm font-medium text-primary-600 mt-0.5">
+                            Orquestador
                         </p>
                     </div>
                 </div>

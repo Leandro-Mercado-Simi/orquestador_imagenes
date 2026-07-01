@@ -14,7 +14,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
             <Link to={ROUTES.HOME}>
                 <div className='flex flex-row items-center justify-around max-w-54'>
                     <img src={logo} className="h-6 mr-3 sm:h-9" alt="Landwind Logo" />
-                    <h2 className="self-center text-xl font-semibold whitespace-nowrap dark:text-white">Orquestador</h2>
+                    <h2 className="self-center text-xl font-semibold whitespace-nowrap text-white">Radiogroup</h2>
                 </div>
             </Link>
             {/* <ul className="text-white md:flex hidden items-center gap-10">

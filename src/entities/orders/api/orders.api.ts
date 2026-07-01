@@ -12,3 +12,11 @@ export const fetchOrderById = (id: number) => {
 export const fetchNotifications = () => {
     return apiClient.get<NotificationRead[]>('/orders/notifications');
 }
+
+export const updateOrderState = (id: number, order_state: string) => {
+    return apiClient.patch<MedicalOrderRead>(`/orders/${id}/state`, { order_state });
+}
+
+export const updateOrderObservations = (id: number, observations: string) => {
+    return apiClient.patch<MedicalOrderRead>(`/orders/${id}/observations`, { observations });
+}
